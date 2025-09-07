@@ -1,16 +1,16 @@
 <?php
 // includes/sidebar.php
 
-// Buscar estatísticas para a sidebar
-$livros = listarLivros($conexao);
-$total_livros = mysqli_num_rows($livros);
-$disponiveis = 0;
-$emprestados = 0;
+// Buscar estatísticas para a sidebar - usar nomes DIFERENTES
+$livros_sidebar = listarLivros($conexao);
+$total_livros_sidebar = mysqli_num_rows($livros_sidebar);
+$disponiveis_sidebar = 0;
+$emprestados_sidebar = 0;
 
-mysqli_data_seek($livros, 0);
-while ($livro = mysqli_fetch_assoc($livros)) {
-    if ($livro['status'] == 'disponivel') $disponiveis++;
-    if ($livro['status'] == 'emprestado') $emprestados++;
+mysqli_data_seek($livros_sidebar, 0);
+while ($livro_item = mysqli_fetch_assoc($livros_sidebar)) {
+    if ($livro_item['status'] == 'disponivel') $disponiveis_sidebar++;
+    if ($livro_item['status'] == 'emprestado') $emprestados_sidebar++;
 }
 ?>
 
@@ -41,15 +41,15 @@ while ($livro = mysqli_fetch_assoc($livros)) {
         <h2 class="stats-title">Estatísticas</h2>
         <div class="stat-item">
             <span>Total de Livros</span>
-            <span class="stat-value"><?php echo $total_livros; ?></span>
+            <span class="stat-value"><?php echo $total_livros_sidebar; ?></span>
         </div>
         <div class="stat-item">
             <span>Disponíveis</span>
-            <span class="stat-value green"><?php echo $disponiveis; ?></span>
+            <span class="stat-value green"><?php echo $disponiveis_sidebar; ?></span>
         </div>
         <div class="stat-item">
             <span>Emprestados</span>
-            <span class="stat-value red"><?php echo $emprestados; ?></span>
+            <span class="stat-value red"><?php echo $emprestados_sidebar; ?></span>
         </div>
     </section>
 </aside>
