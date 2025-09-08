@@ -36,11 +36,75 @@ function buscarCategoria($conexao, $id) {
 }
 
 function cadastrarCategoria($conexao, $nome, $descricao) {
-    $nome = mysqli_real_escape_string($conexao, $nome);
-    $descricao = mysqli_real_escape_string($conexao, $descricao);
+    // Sanitizar os dados
+    $nome = mysqli_real_escape_string($conexao, trim($nome));
+    $descricao = mysqli_real_escape_string($conexao, trim($descricao));
     
+    // Validar se o nome não está vazio
+    if (empty($nome)) {
+        $_SESSION['mensagem'] = "O nome da categoria é obrigatório.";
+        $_SESSION['tipo'] = 'erro';
+        return false;
+    }
+    
+    // Verificar se já existe uma categoria com este nome
+    $sql_verificar = "SELECT id FROM categorias WHERE nome = '$nome'";
+    $resultado = mysqli_query($conexao, $sql_verificar);
+    
+    if ($resultado && mysqli_num_rows($resultado) > 0) {
+        $_SESSION['mensagem'] = "Já existe uma categoria com o nome '$nome'. Por favor, escolha outro nome.";
+        $_SESSION['tipo'] = 'erro';
+        return false;
+    }
+    
+    // Se não existe, proceder com o cadastro
     $sql = "INSERT INTO categorias (nome, descricao) VALUES ('$nome', '$descricao')";
-    return mysqli_query($conexao, $sql);
+    
+    if (mysqli_query($conexao, $sql)) {
+        $_SESSION['mensagem'] = "Categoria '$nome' cadastrada com sucesso!";
+        $_SESSION['tipo'] = 'sucesso';
+        return true;
+    } else {
+        $_SESSION['mensagem'] = "Erro ao cadastrar categoria: " . mysqli_error($conexao);
+        $_SESSION['tipo'] = 'erro';
+        return false;
+    }
+}
+
+function atualizarCategoria($conexao, $id, $nome, $descricao) {
+    // Sanitizar os dados
+    $nome = mysqli_real_escape_string($conexao, trim($nome));
+    $descricao = mysqli_real_escape_string($conexao, trim($descricao));
+    
+    // Validar se o nome não está vazio
+    if (empty($nome)) {
+        $_SESSION['mensagem'] = "O nome da categoria é obrigatório.";
+        $_SESSION['tipo'] = 'erro';
+        return false;
+    }
+    
+    // Verificar se já existe outra categoria com este nome (excluindo a atual)
+    $sql_verificar = "SELECT id FROM categorias WHERE nome = '$nome' AND id != $id";
+    $resultado = mysqli_query($conexao, $sql_verificar);
+    
+    if ($resultado && mysqli_num_rows($resultado) > 0) {
+        $_SESSION['mensagem'] = "Já existe outra categoria com o nome '$nome'. Por favor, escolha outro nome.";
+        $_SESSION['tipo'] = 'erro';
+        return false;
+    }
+    
+    // Se não existe, proceder com a atualização
+    $sql = "UPDATE categorias SET nome = '$nome', descricao = '$descricao' WHERE id = $id";
+    
+    if (mysqli_query($conexao, $sql)) {
+        $_SESSION['mensagem'] = "Categoria '$nome' atualizada com sucesso!";
+        $_SESSION['tipo'] = 'sucesso';
+        return true;
+    } else {
+        $_SESSION['mensagem'] = "Erro ao atualizar categoria: " . mysqli_error($conexao);
+        $_SESSION['tipo'] = 'erro';
+        return false;
+    }
 }
 
 function excluirCategoria($conexao, $id) {
@@ -51,6 +115,16 @@ function excluirCategoria($conexao, $id) {
         return false;
     }
 
+    // Buscar dados da categoria para mostrar o nome na mensagem
+    $categoria = buscarCategoria($conexao, $id);
+    if (!$categoria) {
+        $_SESSION['mensagem'] = "Categoria não encontrada.";
+        $_SESSION['tipo'] = 'erro';
+        return false;
+    }
+
+    $nome_categoria = $categoria['nome'];
+
     // Verificar se existem livros associados a esta categoria
     $id_limpo = mysqli_real_escape_string($conexao, $id);
     $sql_verificar = "SELECT COUNT(*) as total FROM livros WHERE categoria_id = '$id_limpo'";
@@ -59,16 +133,20 @@ function excluirCategoria($conexao, $id) {
     if ($resultado) {
         $dados = mysqli_fetch_assoc($resultado);
         if ($dados['total'] > 0) {
-            $_SESSION['mensagem'] = "Não é possível excluir a categoria '". buscarCategoria($conexao, $id)['nome'] ."' pois existem livros vinculados a ela.";
+            $_SESSION['mensagem'] = "Não é possível excluir a categoria '$nome_categoria' pois existem {$dados['total']} livro(s) vinculado(s) a ela. Primeiro mova ou exclua os livros desta categoria.";
             $_SESSION['tipo'] = 'erro';
             return false;
         }
+    } else {
+        $_SESSION['mensagem'] = "Erro ao verificar livros vinculados: " . mysqli_error($conexao);
+        $_SESSION['tipo'] = 'erro';
+        return false;
     }
 
     // Excluir a categoria
     $sql_excluir = "DELETE FROM categorias WHERE id = '$id_limpo'";
     if (mysqli_query($conexao, $sql_excluir)) {
-        $_SESSION['mensagem'] = "Categoria excluída com sucesso!";
+        $_SESSION['mensagem'] = "Categoria '$nome_categoria' excluída com sucesso!";
         $_SESSION['tipo'] = 'sucesso';
         return true;
     } else {

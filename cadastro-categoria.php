@@ -1,46 +1,62 @@
 <?php
-// cadastro-categoria.php
+// cadastro-categoria.php (NA RAIZ)
+session_start();
+
 require_once('config/conexao.php');
 require_once('config/funcoes.php');
 
 $conexao = conectarBanco();
 
-// Processar formulário se for submetido
-if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-    $nome = mysqli_real_escape_string($conexao, $_POST['nome']);
-    $descricao = mysqli_real_escape_string($conexao, $_POST['descricao']);
+// Processar formulário de cadastro
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $nome = $_POST['nome'];
+    $descricao = $_POST['descricao'];
     
+    // Usar a função cadastrarCategoria que já faz toda a validação
     if (cadastrarCategoria($conexao, $nome, $descricao)) {
-        $_SESSION['mensagem'] = "Categoria cadastrada com sucesso!";
-        $_SESSION['tipo'] = 'success';
         header('Location: listagem-categorias.php');
         exit();
-    } else {
-        $_SESSION['mensagem'] = "Erro ao cadastrar categoria!";
-        $_SESSION['tipo'] = 'erro';
     }
+    // Se falhar, a mensagem de erro já foi definida na função
 }
 ?>
 
 <?php include('includes/header.php'); ?>
 
-<h2 class="section-title">Cadastrar Nova Categoria</h2>
+<main class="main-content">
+    <div class="page-header">
+        <h2 class="section-title">Cadastrar Nova Categoria</h2>
+        <a href="listagem-categorias.php" class="btn-secondary">
+            <i class="bx bx-arrow-back"></i> Voltar
+        </a>
+    </div>
 
-<div class="form-section">
-    <form action="cadastro-categoria.php" method="POST">
-        <div class="form-group">
-            <label for="nome">Nome da Categoria *</label>
-            <input type="text" id="nome" name="nome" required>
-        </div>
-        
-        <div class="form-group">
-            <label for="descricao">Descrição</label>
-            <textarea id="descricao" name="descricao" rows="4"></textarea>
-        </div>
-        
-        <button type="submit" class="btn-primary">Cadastrar Categoria</button>
-        <a href="listagem-categorias.php" class="btn-secondary">Cancelar</a>
-    </form>
-</div>
+    <?php exibirMensagem(); ?>
+
+    <div class="form-section">
+        <form method="POST">
+            <div class="form-group">
+                <label for="nome">Nome da Categoria *</label>
+                <input type="text" id="nome" name="nome" 
+                       value="<?php echo isset($_POST['nome']) ? htmlspecialchars($_POST['nome']) : ''; ?>" 
+                       required maxlength="100" placeholder="Digite o nome da categoria">
+                <small class="form-text">O nome deve ser único no sistema.</small>
+            </div>
+            
+            <div class="form-group">
+                <label for="descricao">Descrição</label>
+                <textarea id="descricao" name="descricao" rows="4" 
+                          placeholder="Digite a descrição da categoria"><?php echo isset($_POST['descricao']) ? htmlspecialchars($_POST['descricao']) : ''; ?></textarea>
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" class="btn-primary">
+                    <i class="bx bx-save"></i> Cadastrar Categoria
+                </button>
+                <a href="listagem-categorias.php" class="btn-secondary">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</main>
 
 <?php include('includes/footer.php'); ?>

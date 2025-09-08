@@ -1,4 +1,6 @@
 <?php
+// excluir-categoria.php
+session_start();
 
 require_once('config/conexao.php');
 require_once('config/funcoes.php');
@@ -18,11 +20,8 @@ if (isset($_GET['id']) && is_numeric($_GET['id'])) {
         exit();
     }
     
-    // Excluir a categoria
-    if (excluirCategoria($conexao, $id)) {
-        $_SESSION['mensagem'] = "Categoria excluída com sucesso!";
-        $_SESSION['tipo'] = 'sucesso';
-    }
+    // Excluir a categoria (a função já define as mensagens de sessão)
+    excluirCategoria($conexao, $id);
     
     fecharConexao($conexao);
     header('Location: listagem-categorias.php');
