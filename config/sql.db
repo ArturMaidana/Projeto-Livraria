@@ -1,0 +1,26 @@
+-- No phpMyAdmin, execute estas queries:
+CREATE DATABASE bookmanager;
+USE bookmanager;
+
+-- Tabela de categorias
+CREATE TABLE categorias (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    nome VARCHAR(100) NOT NULL UNIQUE,
+    descricao TEXT,
+    data_cadastro TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Tabela de livros
+CREATE TABLE livros (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    titulo VARCHAR(200) NOT NULL,
+    autor VARCHAR(100) NOT NULL,
+    isbn VARCHAR(20),
+    ano INT,
+    categoria_id INT,
+    descricao TEXT,
+    status ENUM('disponivel', 'emprestado', 'manutencao') DEFAULT 'disponivel',
+    imagem VARCHAR(255) DEFAULT 'default.jpg',
+    data_cadastro TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (categoria_id) REFERENCES categorias(id)
+);
