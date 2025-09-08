@@ -1,8 +1,12 @@
 <?php
 // includes/header.php
-require_once(__DIR__ . '/../config/conexao.php');
-require_once(__DIR__ . '/../config/funcoes.php');
-$conexao = conectarBanco();
+
+// SÓ conecta se não estiver conectado ainda
+if (!isset($conexao)) {
+    require_once(__DIR__ . '/../config/conexao.php');
+    require_once(__DIR__ . '/../config/funcoes.php');
+    $conexao = conectarBanco();
+}
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">

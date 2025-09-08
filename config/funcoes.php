@@ -20,8 +20,18 @@ function listarCategorias($conexao) {
 }
 
 function buscarCategoria($conexao, $id) {
-    $sql = "SELECT * FROM categorias WHERE id = $id";
+    if (!is_numeric($id) || $id <= 0) {
+        return null;
+    }
+
+    $id_limpo = mysqli_real_escape_string($conexao, $id);
+    $sql = "SELECT * FROM categorias WHERE id = '$id_limpo'";
     $resultado = mysqli_query($conexao, $sql);
+
+    if (!$resultado || mysqli_num_rows($resultado) === 0) {
+        return null;
+    }
+
     return mysqli_fetch_assoc($resultado);
 }
 
@@ -33,6 +43,40 @@ function cadastrarCategoria($conexao, $nome, $descricao) {
     return mysqli_query($conexao, $sql);
 }
 
+function excluirCategoria($conexao, $id) {
+    // Verificar se o ID é válido
+    if (!is_numeric($id) || $id <= 0) {
+        $_SESSION['mensagem'] = "ID de categoria inválido.";
+        $_SESSION['tipo'] = 'erro';
+        return false;
+    }
+
+    // Verificar se existem livros associados a esta categoria
+    $id_limpo = mysqli_real_escape_string($conexao, $id);
+    $sql_verificar = "SELECT COUNT(*) as total FROM livros WHERE categoria_id = '$id_limpo'";
+    $resultado = mysqli_query($conexao, $sql_verificar);
+    
+    if ($resultado) {
+        $dados = mysqli_fetch_assoc($resultado);
+        if ($dados['total'] > 0) {
+            $_SESSION['mensagem'] = "Não é possível excluir a categoria '". buscarCategoria($conexao, $id)['nome'] ."' pois existem livros vinculados a ela.";
+            $_SESSION['tipo'] = 'erro';
+            return false;
+        }
+    }
+
+    // Excluir a categoria
+    $sql_excluir = "DELETE FROM categorias WHERE id = '$id_limpo'";
+    if (mysqli_query($conexao, $sql_excluir)) {
+        $_SESSION['mensagem'] = "Categoria excluída com sucesso!";
+        $_SESSION['tipo'] = 'sucesso';
+        return true;
+    } else {
+        $_SESSION['mensagem'] = "Erro ao excluir categoria: " . mysqli_error($conexao);
+        $_SESSION['tipo'] = 'erro';
+        return false;
+    }
+}
 // Funções para Livros
 function listarLivros($conexao) {
     $sql = "SELECT l.*, c.nome as categoria_nome 

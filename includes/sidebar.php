@@ -6,11 +6,13 @@ $livros_sidebar = listarLivros($conexao);
 $total_livros_sidebar = mysqli_num_rows($livros_sidebar);
 $disponiveis_sidebar = 0;
 $emprestados_sidebar = 0;
+$manutencao_sidebar = 0; // ← VARIÁVEL NOVA PARA MANUTENÇÃO
 
 mysqli_data_seek($livros_sidebar, 0);
 while ($livro_item = mysqli_fetch_assoc($livros_sidebar)) {
     if ($livro_item['status'] == 'disponivel') $disponiveis_sidebar++;
     if ($livro_item['status'] == 'emprestado') $emprestados_sidebar++;
+    if ($livro_item['status'] == 'manutencao') $manutencao_sidebar++; // ← CONTADOR NOVO
 }
 ?>
 
@@ -31,9 +33,6 @@ while ($livro_item = mysqli_fetch_assoc($livros_sidebar)) {
             <li class="<?php echo basename($_SERVER['PHP_SELF']) == 'listagem-categorias.php' ? 'active' : ''; ?>">
                 <a href="/livraria/listagem-categorias.php"><i class="bx bx-category"></i> Categorias</a>
             </li>
-            <li>
-                <a href="#"><i class="bx bx-bar-chart-alt-2"></i> Relatórios</a>
-            </li>
         </ul>
     </nav>
 
@@ -51,5 +50,11 @@ while ($livro_item = mysqli_fetch_assoc($livros_sidebar)) {
             <span>Emprestados</span>
             <span class="stat-value red"><?php echo $emprestados_sidebar; ?></span>
         </div>
+        <div class="stat-item">
+            <span>Manutenção</span>
+            <span class="stat-value" style="color: #ff6b6b;"><?php echo $manutencao_sidebar; ?></span>
+        </div>
     </section>
+    
 </aside>
+

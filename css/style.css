@@ -722,3 +722,47 @@ body {
   color: var(--text-secondary);
   margin-bottom: 24px;
 }
+
+/* --- FOOTER SIMPLES E ELEGANTE --- */
+.main-footer {
+  background-color: #d9d9d9;
+  color: #1d2023;
+  text-align: center;
+  padding: 20px;
+  margin-left: 280px; /* Largura da sidebar */
+  width: calc(100% - 280px); /* Compensa a largura da sidebar */
+  margin-top: 40px;
+  font-size: 0.9rem;
+  border-top: 1px solid #333538;
+}
+
+.footer-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.footer-content p {
+  margin: 5px 0;
+  color: #5a617b;
+  line-height: 1.5;
+}
+
+/* Responsividade */
+@media (max-width: 1024px) {
+  .main-footer {
+    margin-left: 0;
+    width: 100%;
+  }
+}
+
+.btn-excluir {
+  background-color: #dc3545 !important;
+  color: white !important;
+  border: none !important;
+  margin-left: 8px;
+}
+
+.btn-excluir:hover {
+  background-color: #c82333 !important;
+}
